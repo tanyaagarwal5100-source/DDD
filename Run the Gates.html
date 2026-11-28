@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Run the Gates</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Instrument+Serif:ital@0;1&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: a tabletop game. Cobalt board, ochre and linen fields, chunky hexagon pieces with hard shadows. Same family as The Roommate Test. */
+:root{
+  --cob:#1838E8; --cobd:#0E24A0; --ochre:#FFD21F; --linen:#F4F0E8; --ink:#111218; --pop:#FF5A36; --mint:#7BE0C3; --violet:#B9A8FF;
+  --d:'Anton',Impact,sans-serif; --s:'Instrument Serif',Georgia,serif; --b:'Space Grotesk',system-ui,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--b);background:var(--linen);color:var(--ink);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+:focus-visible{outline:3px solid var(--ochre);outline-offset:3px}
+.d{font-family:var(--d);text-transform:uppercase;line-height:.92;font-weight:400;letter-spacing:.01em}
+.it{font-family:var(--s);font-style:italic;text-transform:none;font-weight:400;letter-spacing:0}
+.kick{font-weight:700;font-size:12px;letter-spacing:.24em;text-transform:uppercase}
+.wrap{max-width:1200px;margin:0 auto;padding:0 28px}
+.btn{display:inline-flex;gap:10px;align-items:center;background:var(--ochre);color:var(--ink);font-weight:700;padding:15px 28px;border-radius:99px;font-size:17px;box-shadow:0 5px 0 var(--ink);border:2px solid var(--ink);transition:transform .12s,box-shadow .12s}
+.btn:hover{transform:translateY(2px);box-shadow:0 3px 0 var(--ink)}
+.btn:active{transform:translateY(5px);box-shadow:0 0 0 var(--ink)}
+.btn:disabled{background:#cfcab9;color:#7b7868;box-shadow:0 5px 0 #9a957f;border-color:#9a957f;cursor:default;transform:none}
+.btn.white{background:#fff}
+
+/* nav */
+#logo{position:fixed;left:22px;top:20px;z-index:55;font-family:var(--d);font-size:14px;letter-spacing:.08em;color:#fff;mix-blend-mode:difference}
+.hnav{position:fixed;z-index:50;top:14px;right:20px;display:flex;gap:4px;background:rgba(255,255,255,.82);backdrop-filter:blur(10px);padding:5px;border-radius:99px;border:2px solid var(--ink)}
+.hnav a{color:var(--ink);text-decoration:none;font-size:13px;font-weight:500;padding:7px 13px;border-radius:99px;transition:.2s}
+.hnav a:hover{background:var(--cob);color:#fff}
+@media (max-width:760px){.hnav{display:none}}
+
+/* hero */
+#hero{background:var(--linen);padding:120px 0 0;position:relative;overflow:hidden}
+.hk{display:inline-block;background:var(--ochre);border:2px solid var(--ink);font-weight:700;font-size:11px;letter-spacing:.22em;text-transform:uppercase;padding:7px 13px;border-radius:99px;animation:up .8s .2s both}
+#hero h1{font-size:clamp(58px,11.5vw,190px);color:var(--cob);line-height:.92;margin-top:22px;animation:up .8s .35s both}
+#hero h1 .it{color:var(--ink);font-size:.6em;margin-right:.06em}
+#hero h1 .w{display:inline-block;background:var(--ochre);color:var(--ink);padding:0 .08em;transform:rotate(-1.5deg);border:3px solid var(--ink)}
+#hero p.lede{margin-top:26px;max-width:520px;font-size:clamp(16px,1.4vw,19px);line-height:1.55;opacity:.82;animation:up .8s .5s both}
+@keyframes up{from{opacity:0;transform:translateY(26px)}}
+.stage{position:relative;height:300px;margin-top:20px;max-width:1200px;margin-left:auto;margin-right:auto}
+.tk{position:absolute;bottom:20px;animation:bob 3.4s ease-in-out infinite}
+.tk svg{width:var(--w);display:block;filter:drop-shadow(0 18px 0 rgba(17,18,24,.12))}
+.tk.t1{left:8%;--w:150px;animation-delay:-.4s}
+.tk.t2{left:41%;--w:128px;bottom:50px;animation-delay:-1.4s}
+.tk.t3{right:8%;--w:178px;animation-delay:-2.2s}
+@keyframes bob{50%{transform:translateY(-14px) rotate(2deg)}}
+.say{position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);background:#fff;border:2px solid var(--ink);color:var(--ink);font-family:var(--s);font-style:italic;font-size:clamp(17px,1.6vw,24px);padding:9px 16px 11px;border-radius:16px;white-space:nowrap;animation:say .7s cubic-bezier(.2,1.4,.4,1) both}
+.say small{display:block;font-family:var(--b);font-style:normal;font-weight:700;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--cob);margin-bottom:1px}
+.say::after{content:"";position:absolute;left:50%;bottom:-9px;margin-left:-8px;border:8px solid transparent;border-top-color:var(--ink);border-bottom:0}
+.t1 .say{animation-delay:1s}.t2 .say{animation-delay:1.4s}.t3 .say{animation-delay:1.8s}
+@keyframes say{from{opacity:0;transform:translateX(-50%) scale(.6)}}
+.floor{height:26px;background:var(--cob);border-top:3px solid var(--ink)}
+.ticker{background:var(--ink);color:var(--ochre);overflow:hidden;padding:14px 0;border-bottom:3px solid var(--ink)}
+.ttrack{display:flex;gap:46px;width:max-content;animation:slide 40s linear infinite;font-family:var(--d);font-size:26px;letter-spacing:.03em;text-transform:uppercase;white-space:nowrap}
+.ttrack span b{color:#fff;font-weight:400}
+@keyframes slide{to{transform:translateX(-50%)}}
+@media (max-width:760px){.stage{height:260px}.tk.t1{left:2%;--w:92px}.tk.t2{left:38%;--w:84px}.tk.t3{right:2%;--w:104px}.say{font-size:14px;padding:6px 10px 8px}}
+
+/* ideas */
+#ideas{background:var(--ochre);padding:120px 0;border-bottom:3px solid var(--ink)}
+.sh .d{font-size:clamp(48px,7vw,110px);margin-top:12px}
+.sh .d .it{color:var(--cob)}
+.concepts{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:46px}
+.flip{perspective:1600px;height:480px;cursor:pointer}
+.flip .in{position:relative;width:100%;height:100%;transition:transform .8s cubic-bezier(.3,.8,.2,1);transform-style:preserve-3d}
+.flip.on .in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:24px;padding:26px;display:flex;flex-direction:column;background:var(--linen);border:3px solid var(--ink);box-shadow:0 8px 0 var(--ink)}
+.face.back{transform:rotateY(180deg);background:#fff}
+.face .d{font-size:40px;margin:10px 0 8px}
+.face .mock{flex:1;display:grid;place-items:center;margin:8px 0}
+.face .mock svg{width:170px}
+.face .hintf{font-size:12px;font-weight:700;letter-spacing:.16em;opacity:.55}
+.face.back b{display:block;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--cob);margin:14px 0 4px}
+.face.back p{font-size:15px;line-height:1.5}
+.stamp{margin-top:auto;display:inline-block;align-self:flex-start;font-family:var(--d);font-size:26px;letter-spacing:.04em;text-transform:uppercase;padding:6px 14px;border:3px solid var(--pop);color:var(--pop);border-radius:6px;transform:rotate(-4deg)}
+.stamp.ok{border-color:var(--cob);color:var(--cob)}
+@media (max-width:900px){.concepts{grid-template-columns:1fr}.flip{height:440px}}
+
+/* game */
+#game{background:var(--cob);color:var(--linen);padding:120px 0 130px;border-bottom:3px solid var(--ink);position:relative;overflow:hidden}
+#game .sh .d{color:var(--linen)}
+#game .sh .d .it{color:var(--ochre)}
+.gsub{margin-top:14px;font-size:18px;opacity:.85;max-width:560px}
+.board{margin-top:44px;background:var(--cobd);border:3px solid var(--ink);border-radius:28px;padding:28px;box-shadow:0 10px 0 var(--ink)}
+.stepline{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:22px}
+.stepline .num{font-family:var(--d);font-size:28px;color:var(--ochre)}
+.stepline p{font-size:18px;font-weight:500}
+.gates{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:10px}
+.gates span{font-family:var(--d);font-size:16px;text-transform:uppercase;letter-spacing:.04em;text-align:center;opacity:.5;transition:.3s}
+.gates span.on{opacity:1;color:var(--ochre)}
+.lane{margin-bottom:16px}
+.lane-name{display:flex;gap:12px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
+.lane-name b{font-family:var(--d);font-size:24px;text-transform:uppercase;letter-spacing:.02em;font-weight:400}
+.lane-name small{opacity:.75;font-size:14px}
+.bet{margin-left:auto;font-weight:700;font-size:13px;letter-spacing:.08em;text-transform:uppercase;border:2px dashed rgba(255,255,255,.6);border-radius:99px;padding:7px 16px;color:#fff;transition:.15s}
+.bet:hover:not(:disabled){background:#fff;color:var(--ink);border-style:solid}
+.bet[aria-pressed="true"]{background:var(--ochre);color:var(--ink);border:2px solid var(--ink)}
+.bet:disabled{opacity:.45;cursor:default}
+.track{position:relative;display:grid;grid-template-columns:repeat(5,1fr);gap:8px;height:84px}
+.cell{border:2px solid rgba(255,255,255,.28);border-radius:16px;display:grid;place-items:end center;padding-bottom:6px;font-family:var(--d);font-size:15px;letter-spacing:.06em;text-transform:uppercase;transition:background .4s,border-color .4s}
+.cell.pass{background:var(--ochre);color:var(--ink);border-color:var(--ink)}
+.cell.warn{background:var(--linen);color:var(--ink);border:2px dashed var(--ink)}
+.cell.fail{background:var(--pop);color:#fff;border-color:var(--ink)}
+.cell:first-child{border-style:dashed}
+.piece{position:absolute;top:0;width:76px;transform:translateX(-50%);left:calc((var(--pos) + .5) * 20%);transition:left .9s cubic-bezier(.5,-.3,.3,1.3),opacity .5s,filter .5s}
+.piece svg{width:100%;display:block;filter:drop-shadow(0 6px 0 rgba(17,18,24,.35))}
+.piece.out{opacity:.5;filter:grayscale(1)}
+.piece.hop svg{animation:hop .7s .15s}
+.piece.idle svg{animation:bob 2.6s ease-in-out infinite}
+@keyframes hop{30%{transform:translateY(-26px) rotate(-6deg)}60%{transform:translateY(0) rotate(3deg)}}
+.controls{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.readout{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:18px;margin-top:26px}
+.read{background:var(--linen);color:var(--ink);border:3px solid var(--ink);border-radius:20px;padding:20px;position:relative;box-shadow:0 7px 0 var(--ink);display:flex;flex-direction:column;gap:10px;animation:pop .5s cubic-bezier(.2,1.4,.4,1) both}
+.read:nth-child(2){animation-delay:.12s}.read:nth-child(3){animation-delay:.24s}
+@keyframes pop{from{opacity:0;transform:translateY(22px) rotate(-2deg) scale(.95)}}
+.read header{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.read header b{font-family:var(--d);font-size:20px;text-transform:uppercase;font-weight:400;letter-spacing:.02em}
+.pill{font-weight:700;font-size:11px;letter-spacing:.12em;text-transform:uppercase;padding:4px 10px;border-radius:99px;border:2px solid var(--ink)}
+.read.pass .pill{background:var(--ochre)} .read.warn .pill{background:#fff} .read.fail .pill{background:var(--pop);color:#fff}
+.stat{font-family:var(--d);font-size:clamp(46px,6vw,68px);line-height:.95;color:var(--cob);text-transform:uppercase}
+.read.fail .stat{color:var(--pop)}
+.statlabel{font-size:14px;font-weight:700;margin-top:-2px}
+.read p{font-size:15px;line-height:1.5;opacity:.85}
+.src{font-size:11px;letter-spacing:.1em;text-transform:uppercase;opacity:.55;margin-top:auto;font-weight:700}
+.read .stamp{position:absolute;right:14px;bottom:44px;font-size:22px;background:rgba(255,255,255,.7);animation:slam .45s .45s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes slam{from{opacity:0;transform:scale(2.4) rotate(-18deg)}}
+.verdict{margin-top:26px;background:var(--ochre);color:var(--ink);border:3px solid var(--ink);border-radius:22px;padding:26px 28px;box-shadow:0 8px 0 var(--ink);animation:pop .6s both}
+.verdict .d{font-size:clamp(34px,5vw,60px)}
+.verdict .d .it{color:var(--cob)}
+.verdict p{margin-top:12px;font-size:17px;line-height:1.5;max-width:68ch}
+.conf{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.conf i{position:absolute;top:-30px;width:16px;height:18px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(120vh) rotate(540deg)}}
+@media (max-width:640px){.piece{width:52px}.track{height:64px}.cell{font-size:11px}.board{padding:16px}.gates span{font-size:11px}.lane-name b{font-size:20px}}
+
+/* gap */
+#gap{background:var(--linen);padding:120px 0;border-bottom:3px solid var(--ink)}
+.cols3{display:grid;grid-template-columns:repeat(3,1fr);gap:48px;margin-top:50px}
+.col{border-top:3px solid var(--ink);padding-top:24px}
+.col .kick{display:inline-block;border-bottom:3px solid var(--ochre);padding-bottom:4px}
+.col .d{font-size:clamp(46px,5vw,72px);color:var(--cob);margin:16px 0 12px}
+.col p{font-size:16px;line-height:1.6;opacity:.8}
+@media (max-width:900px){.cols3{grid-template-columns:1fr;gap:34px}}
+
+/* kills */
+#kills{background:var(--ink);color:var(--linen);padding:120px 0;border-bottom:3px solid var(--ink)}
+#kills .sh .d .it{color:var(--ochre)}
+.kgrid{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:46px}
+.kill{background:var(--linen);color:var(--ink);border-radius:24px;padding:28px;border:3px solid var(--ink);position:relative;box-shadow:0 0 0 3px #2a2c38}
+.kill .d{font-size:clamp(34px,4vw,54px);margin:14px 0 14px}
+.kill .stamp{position:absolute;right:20px;top:20px;font-size:20px}
+.kill p{font-size:16px;line-height:1.55;margin-top:10px;opacity:.85}
+.kill p b{opacity:1}
+@media (max-width:900px){.kgrid{grid-template-columns:1fr}.kill .stamp{position:static;margin-bottom:6px}}
+
+/* deck */
+#deck{background:var(--ochre);padding:120px 0;border-bottom:3px solid var(--ink)}
+.how{margin-top:22px;max-width:640px;background:var(--linen);border:2px solid var(--ink);border-radius:16px;padding:16px 20px;font-size:16px;line-height:1.5}.how b{display:block;font-family:var(--d);font-weight:400;text-transform:uppercase;font-size:20px;letter-spacing:.04em;color:var(--cob);margin-bottom:4px}
+.drawwrap{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:44px;align-items:center}
+.pile{position:relative;height:420px;display:grid;place-items:center}
+.cardb{position:absolute;width:240px;aspect-ratio:63/88;border-radius:16px;background:var(--cob);border:3px solid var(--ink);box-shadow:0 8px 0 var(--ink);display:grid;place-items:center;overflow:hidden}
+.cardb:nth-child(1){transform:rotate(-8deg) translate(-26px,8px)}
+.cardb:nth-child(2){transform:rotate(-3deg) translate(-8px,4px)}
+.cardb:nth-child(3){transform:rotate(2deg)}
+.cardb svg{position:absolute;inset:0;width:100%;height:100%}
+.cardb b{position:relative;font-family:var(--d);font-weight:400;font-size:34px;line-height:1;text-align:center;color:var(--ochre);text-transform:uppercase;letter-spacing:.02em}
+.cardb.top{cursor:pointer;transition:transform .15s}
+.cardb.top:hover{transform:rotate(2deg) translateY(-6px)}
+.drawn{display:grid;gap:22px;justify-items:start}
+.slot{perspective:1400px}
+.slot .card{transition:transform .6s cubic-bezier(.3,.8,.2,1)}
+.slot .card.turn{animation:flipin .7s cubic-bezier(.3,.9,.3,1)}
+@keyframes flipin{from{transform:rotateY(90deg) translateY(30px);opacity:.2}}
+@media (max-width:900px){.drawwrap{grid-template-columns:1fr}.pile{height:360px}}
+.card{width:min(300px,100%);aspect-ratio:63/88;border-radius:18px;padding:20px;display:flex;flex-direction:column;color:var(--ink);background:var(--c);position:relative;overflow:hidden;border:3px solid var(--ink);box-shadow:0 8px 0 var(--ink)}
+.card .hexc{position:absolute;right:-34px;top:-34px;width:130px;opacity:.22}
+.card .top{display:flex;justify-content:space-between;align-items:center;font-family:var(--d);font-size:15px;letter-spacing:.1em;text-transform:uppercase}
+.card .body{margin:auto 0;font-weight:700;font-size:clamp(20px,2vw,25px);line-height:1.12;letter-spacing:-.02em;text-wrap:balance}
+.card .foot{display:flex;justify-content:space-between;align-items:end;font-weight:700;font-size:11px;letter-spacing:.14em;text-transform:uppercase}
+.dots{display:flex;gap:4px}
+.dots i{width:11px;height:11px;border-radius:50%;border:2px solid var(--ink)}
+.dots i.f{background:var(--ink)}
+.card.dark{background:var(--ink);color:var(--linen)}
+.card.dark .dots i{border-color:var(--linen)}
+.card.next{outline:3px dashed var(--ink);outline-offset:-12px}
+.rules{display:grid;gap:10px;margin-top:6px;counter-reset:r;max-width:480px}
+.rule{display:grid;grid-template-columns:36px 1fr;gap:10px;font-size:16px;line-height:1.4;counter-increment:r}
+.rule::before{content:counter(r);font-family:var(--d);font-size:26px;color:var(--cob);line-height:1}
+.weeks{margin-top:70px}
+.wtabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 22px}
+.wt{font-family:var(--d);font-size:20px;text-transform:uppercase;letter-spacing:.04em;padding:8px 18px;border-radius:99px;border:2px solid var(--ink);background:transparent}
+.wt[aria-selected="true"]{background:var(--ink);color:var(--ochre)}
+.scroller{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 6px 18px;scrollbar-width:thin}
+.scroller .card{flex:none;width:230px;scroll-snap-align:start}
+.arrows{display:flex;gap:10px;margin-top:6px}
+.arrows .btn{padding:10px 18px;font-size:15px}
+.spec{margin-top:26px;font-size:13px;line-height:1.7;font-weight:500;max-width:70ch}
+
+/* test */
+#test{background:var(--cob);color:var(--linen);padding:120px 0;border-bottom:3px solid var(--ink)}
+#test .sh .d .it{color:var(--ochre)}
+.tsteps{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:46px}
+.tstep{border:3px solid var(--ink);border-radius:22px;background:var(--cobd);padding:26px;box-shadow:0 8px 0 var(--ink)}
+.tstep .n{font-family:var(--d);font-size:72px;color:var(--ochre);line-height:.9}
+.tstep h3{font-family:var(--d);font-weight:400;text-transform:uppercase;font-size:32px;margin:12px 0 8px;line-height:.95}
+.tstep p{font-size:16px;line-height:1.5;opacity:.88}
+.open{margin-top:30px;display:inline-block;background:var(--ochre);color:var(--ink);border:2px solid var(--ink);border-radius:12px;padding:12px 18px;font-weight:700;font-size:14px;transform:rotate(-1deg)}
+@media (max-width:900px){.tsteps{grid-template-columns:1fr}}
+
+/* end */
+#end{background:var(--ochre);color:var(--cob);text-align:center;padding:120px 28px 70px}
+#end .t1{font-family:var(--s);font-style:italic;font-size:clamp(22px,2.2vw,32px);color:var(--ink)}
+#end .t2{font-size:clamp(52px,9vw,150px);margin:16px 0 28px;line-height:.86}
+#end .t3{display:inline-block;background:var(--cob);color:var(--linen);font-family:var(--d);font-size:clamp(18px,1.6vw,24px);letter-spacing:.04em;padding:12px 30px;border-radius:99px;text-transform:uppercase;border:2px solid var(--ink)}
+#end .cred{margin:70px auto 0;font-family:var(--d);font-size:26px;letter-spacing:.06em;text-transform:uppercase;line-height:1.3;color:var(--ink);opacity:.8}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div id="logo">RUN THE GATES</div>
+<nav class="hnav" aria-label="Sections"><a href="#ideas">Ideas</a><a href="#game">Run it</a><a href="#kills">Kills</a><a href="#deck">The deck</a><a href="#test">Test</a></nav>
+
+<header id="hero">
+  <div class="wrap">
+    <span class="hk">Data decides · Mumbai</span>
+    <h1 class="d"><span class="it">Three</span> ideas.<br>Four gates.<br>One <span class="w">survivor</span></h1>
+    <p class="lede">A real gap, three ways to fill it, and four gates that let the numbers decide. A project by Tanya Agarwal, Sanchita and Nidhi.</p>
+  </div>
+  <div class="stage" aria-hidden="true">
+    <div class="tk t1"><div class="say"><small>Giver rooms</small>“Walk into the story.”</div><span data-tok="giver"></span></div>
+    <div class="tk t2"><div class="say"><small>VR for elderly</small>“Anyone can come along.”</div><span data-tok="vr"></span></div>
+    <div class="tk t3"><div class="say"><small>Friendship cohorts</small>“Same time next week?”</div><span data-tok="cohort"></span></div>
+  </div>
+  <div class="floor"></div>
+  <div class="ticker" aria-hidden="true"><div class="ttrack" id="ttrack"></div></div>
+</header>
+
+<section id="ideas">
+  <div class="wrap">
+    <div class="sh"><span class="kick" style="color:var(--cob)">Three ideas · tap a card to see what it bets on</span><div class="d">Three ways to <span class="it">fill the gap</span></div></div>
+    <div class="concepts" id="concepts"></div>
+  </div>
+</section>
+
+<section id="game">
+  <div class="wrap">
+    <div class="sh"><span class="kick" style="color:var(--ochre)">The game</span><div class="d">Bet. Then <span class="it">run the gates.</span></div><p class="gsub">Pick the piece you think survives. Open each gate and see what the evidence does to it.</p></div>
+    <div class="board">
+      <div class="stepline"><span class="num" id="stepnum">1</span><p id="hint">Pick the idea you think will survive.</p></div>
+      <div class="gates" id="gatehead"></div>
+      <div id="lanes"></div>
+      <div class="controls">
+        <button class="btn" id="go" disabled>Open gate 1</button>
+        <button class="btn white" id="reset" hidden>Run it again</button>
+      </div>
+      <div class="readout" id="readout" aria-live="polite"></div>
+      <div id="verdict" aria-live="polite"></div>
+    </div>
+  </div>
+  <div class="conf" id="conf"></div>
+</section>
+
+<section id="gap">
+  <div class="wrap">
+    <div class="sh"><span class="kick" style="color:var(--cob)">The gap</span><div class="d">Everyone wants friends. <span class="it" style="color:var(--cob)">Few get a second meeting.</span></div></div>
+    <div class="cols3">
+      <div class="col"><span class="kick">Gate 1 · Demand</span><div class="d">35%</div><p>of 1,000 singles aged 18 to 45 feel lonely often or always. 72% would rather have fewer, deeper connections. Match Group and Ipsos.</p></div>
+      <div class="col"><span class="kick">Gate 2 · Trend</span><div class="d">+59%</div><p>rise in run clubs and group activities on Strava. Timeleft passed 3 million users in more than 250 cities.</p></div>
+      <div class="col"><span class="kick">Gate 3 · Competition</span><div class="d">6 rivals</div><p>Timeleft, StepOut, Small World, Misfits, Meetup and Eventbrite. The gap is real and crowded, so the wedge has to carry the idea.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="kills">
+  <div class="wrap">
+    <div class="sh"><span class="kick" style="color:var(--ochre)">The kills</span><div class="d">Two ideas the <span class="it">data removed</span></div></div>
+    <div class="kgrid">
+      <div class="kill"><span class="stamp">Killed · Gate 1</span><span class="kick" style="color:var(--cob)">Demand</span><div class="d">Giver rooms</div><p><b>What it was.</b> Story-led, projection-mapped rooms for everyone, from the Giver door projection.</p><p><b>Why it died.</b> Paying demand exists for big-venue immersive shows on the Van Gogh scale. Nothing shows anyone paying for a small-format room, and 75 to 80% of Barco's Indian immersive projects are government work.</p></div>
+      <div class="kill"><span class="stamp">Killed · Gate 4</span><span class="kick" style="color:var(--cob)">Wedge</span><div class="d">VR for elderly and accessibility</div><p><b>What it was.</b> Seated VR for older and disabled visitors, who would pay for themselves.</p><p><b>Why it died.</b> The segment is large and growing, but self-pay is unproven and no price has been tested. The kit needs money up front and venue VR has failed before. Revive it if a pilot shows people pay.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="deck">
+  <div class="wrap">
+    <div class="sh"><span class="kick" style="color:var(--cob)">The survivor · Friendship cohorts</span><div class="d">A deck that runs <span class="it">the table</span></div></div>
+    <p class="gsub" style="color:var(--ink);opacity:.85">Groups of about 8 meet weekly for 4 to 6 weeks at partner cafés, around an activity. The deck hosts the table. Prompts get deeper each week, and every week ends with a card that stops anyone leaving without a date. Draw one.</p>
+    <div class="how"><b>How this works</b> This is the deck the group plays with at the café table. Tap the pile to draw a card. Each card is one thing the host does in a session: a ritual to open, a prompt to talk about, a task to do together, or a Next time card to book the next meeting.</div>
+    <div class="drawwrap">
+      <div class="pile" id="pile">
+        <div class="cardb"><svg viewBox="0 0 100 140" preserveAspectRatio="xMidYMid slice" aria-hidden="true" id="bgsvg1"></svg></div>
+        <div class="cardb"></div>
+        <button class="cardb top" id="draw" aria-label="Draw a card"><svg viewBox="0 0 100 140" preserveAspectRatio="xMidYMid slice" aria-hidden="true" id="bgsvg2"></svg><b>Tap to draw</b></button>
+      </div>
+      <div class="drawn">
+        <div class="slot" id="slot" aria-live="polite"></div>
+        <button class="btn" id="draw2">Draw another</button>
+      </div>
+    </div>
+
+    <div class="weeks">
+      <div class="kick" style="color:var(--cob)">The whole deck · 30 cards · pick a week</div>
+      <div class="wtabs" role="tablist" id="wtabs"></div>
+      <div class="scroller" id="scroller" tabindex="0" aria-label="Cards for the selected week"></div>
+      <div class="arrows"><button class="btn white" id="prev" aria-label="Previous cards">←</button><button class="btn white" id="next" aria-label="Next cards">→</button></div>
+      <h3 class="d" style="font-size:34px;margin:40px 0 14px">How a session runs</h3>
+      <div class="rules">
+        <div class="rule"><span><b>Phones face down</b> on the Phones card.</span></div>
+        <div class="rule"><span><b>Host reads the ritual.</b> Everyone answers in turn.</span></div>
+        <div class="rule"><span><b>Do the task</b> together. Prompts fill the quiet parts.</span></div>
+        <div class="rule"><span><b>Draw by depth.</b> Dots show depth. Start at one.</span></div>
+        <div class="rule"><span><b>Close with Next time.</b> Nobody leaves without a date in the group chat.</span></div>
+      </div>
+      <p class="spec">Print size: 63 × 88 mm, standard poker format, 3 mm bleed. Four colour fields, one per week. Cards with a dashed frame are the ones that stop the group leaving without a date. Working name: Cohort.</p>
+    </div>
+  </div>
+</section>
+
+<section id="test">
+  <div class="wrap">
+    <div class="sh"><span class="kick" style="color:var(--ochre)">First thing I'd test</span><div class="d">Will a group <span class="it">come back?</span></div></div>
+    <div class="tsteps">
+      <div class="tstep"><div class="n">01</div><h3>Run two cohorts of 8</h3><p>One café, one activity, weekly for 4 to 6 weeks, played with the deck.</p></div>
+      <div class="tstep"><div class="n">02</div><h3>Count the booking</h3><p>How many people book the next session before they leave the table.</p></div>
+      <div class="tstep"><div class="n">03</div><h3>Decide</h3><p>Groups return, so keep going. They do not, so the idea has failed at its own risk.</p></div>
+    </div>
+    <div class="open">Still open: seat price, repeat-rate target, café hosting cost.</div>
+    <p style="margin-top:34px;max-width:64ch;font-size:17px;line-height:1.55;opacity:.9">The honest reason it won: it is the cheapest of the three to test. It uses cafés that already exist and needs no equipment.</p>
+  </div>
+</section>
+
+<section id="end">
+  <div class="t1">Three ideas. Four gates.</div>
+  <div class="d t2">Friendship cohorts<br>survive.</div>
+  <div class="t3">Same time next week?</div>
+  <p class="cred">Tanya Agarwal · Sanchita · Nidhi</p>
+</section>
+
+<script>
+const IDEAS=[
+ {id:'giver',name:'Giver rooms',tag:'Story-led projection rooms for everyone',color:'#F4F0E8',pitch:'Projection-mapped rooms built around a story, open to everyone.',back:['Builds on','The Giver door projection made with Archi, scaled up into a room.','The bet','People will pay to step inside a story, in a room small enough to build.']},
+ {id:'vr',name:'VR for elderly and accessibility',tag:'Seated VR for older and disabled visitors',color:'#FFD21F',pitch:'Seated VR experiences for older and disabled visitors.',back:['Builds on','A fast-growing group: India’s 60+ population goes from 149M to 347M by 2050.','The bet','Older and disabled visitors will pay for themselves, at a price that covers the kit.']},
+ {id:'cohort',name:'Friendship cohorts',tag:'8 people, weekly, in a café',color:'#FF5A36',pitch:'Small groups meet weekly at a café, hosted by a deck of cards.',back:['Builds on','People want to meet new people and also need an easy reason to see them again.','The bet','Strangers who meet once will come back to meet again.']}
+];
+const $=id=>document.getElementById(id);
+function tok(id,w){
+  const c=IDEAS.find(d=>d.id===id).color;
+  const icon={
+   giver:`<rect x="39" y="30" width="22" height="38" rx="2" fill="none" stroke="#111218" stroke-width="5"/><circle cx="55" cy="50" r="2.5" fill="#111218"/><path d="M22 76 36 66M22 60 33 57M24 44 33 49" stroke="#111218" stroke-width="4" stroke-linecap="round"/>`,
+   vr:`<rect x="24" y="38" width="52" height="26" rx="9" fill="#111218"/><circle cx="39" cy="51" r="6" fill="${c}"/><circle cx="61" cy="51" r="6" fill="${c}"/><path d="M24 50H18M76 50h6" stroke="#111218" stroke-width="5" stroke-linecap="round"/>`,
+   cohort:`<circle cx="50" cy="35" r="8" fill="#111218"/><circle cx="33" cy="58" r="8" fill="#111218"/><circle cx="67" cy="58" r="8" fill="#111218"/><path d="M26 76H74" stroke="#111218" stroke-width="6" fill="none" stroke-linecap="round"/>`
+  }[id];
+  return `<svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="50,6 92,29 92,75 50,98 8,75 8,29" fill="#111218" transform="translate(0 4)"/><polygon points="50,2 90,25 90,71 50,94 10,71 10,25" fill="${c}" stroke="#111218" stroke-width="4" stroke-linejoin="round"/><polygon points="50,12 80,29 80,67 50,84 20,67 20,29" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2"/>${icon}</svg>`;
+}
+document.querySelectorAll('[data-tok]').forEach(e=>e.innerHTML=tok(e.dataset.tok));
+
+/* ticker */
+const T=['35% lonely','+59% group activity','149M → 347M elderly','6 rivals','8 people','4 gates','1 survivor','72% want deeper'];
+$('ttrack').innerHTML=[...T,...T,...T,...T].map(t=>`<span><b>●</b> ${t}</span>`).join('');
+
+/* idea cards */
+$('concepts').innerHTML=IDEAS.map((d,i)=>`<div class="flip" tabindex="0" role="button" aria-label="Flip card: ${d.name}"><div class="in">
+ <div class="face"><span class="kick" style="color:var(--cob)">Idea ${i+1}</span><div class="d">${d.name}</div><p style="font-size:15px;opacity:.8">${d.pitch}</p><div class="mock">${tok(d.id)}</div><span class="hintf">TAP TO FLIP ↻</span></div>
+ <div class="face back"><span class="kick" style="color:var(--cob)">Idea ${i+1} · ${d.name}</span><b>${d.back[0]}</b><p>${d.back[1]}</p><b>${d.back[2]}</b><p>${d.back[3]}</p><span class="hintf" style="margin-top:auto">TAP TO FLIP BACK ↻</span></div></div></div>`).join('');
+document.querySelectorAll('.flip').forEach(f=>{f.onclick=()=>f.classList.toggle('on');f.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f.classList.toggle('on')}}});
+
+/* game */
+const GATES=[
+ {n:'Demand',r:{
+  giver:{s:'fail',stat:'75–80%',label:"of Barco's Indian immersive projects are government",text:'Paying demand shows up only for big-venue shows on the Van Gogh scale. No proof that anyone pays for a small, story-led room.',src:'Barco, India immersive project mix',out:'Killed · Gate 1'},
+  vr:{s:'pass',stat:'149M → 347M',label:"India's 60+ population, 2022 to 2050 (+134%)",text:'The segment is large and growing fast.',src:'UNFPA'},
+  cohort:{s:'pass',stat:'35%',label:'of 1,000 singles aged 18–45 feel lonely often or always',text:'72% prefer fewer, deeper connections.',src:'Match Group–Ipsos survey'}}},
+ {n:'Trend',r:{
+  vr:{s:'warn',stat:'~7×',label:'gap between two India VR market estimates',text:'$168.5M against $1.2B. The direction is up. The size is unknown.',src:'MarketsandMarkets vs TechSci'},
+  cohort:{s:'pass',stat:'+59%',label:'rise in run clubs and group activities',text:'Timeleft passed 3M+ users in 250+ cities.',src:'Strava; Timeleft'}}},
+ {n:'Competition',r:{
+  vr:{s:'warn',stat:'2',label:'venue-VR attempts that failed: IMAX and Smaaash',text:'The gap is real, but the failure history is long and each site needs capital.',src:'Company and press records'},
+  cohort:{s:'warn',stat:'6 rivals',label:'Timeleft, StepOut, Small World, Misfits, Meetup, Eventbrite',text:'Crowded. This gate does not carry the idea. The wedge has to.',src:'Competitor scan'}}},
+ {n:'Wedge',r:{
+  vr:{s:'fail',stat:'18.7%',label:'of older Indians have no income of their own',text:'Over 40% sit in the poorest quintile and about 1 in 5 has an organised pension. Self-pay is unproven, no price is tested and the kit needs capital. Revive if a pilot shows people pay.',src:'Elderly income data; labour force data',out:'Killed · Gate 4'},
+  cohort:{s:'pass',stat:'8 people',label:'weekly for 4–6 weeks, in partner cafés',text:'Gen Z newcomers in Mumbai. Existing cafés, no equipment, repeat meetings built in.',src:'Wedge from the team deck'}}}
+];
+const LABEL={pass:'Pass',warn:'Shaky',fail:'Out'};
+let S;
+function fresh(){S={bet:null,gate:0,alive:{giver:true,vr:true,cohort:true},res:{giver:[],vr:[],cohort:[]},pos:{giver:0,vr:0,cohort:0}}}
+function render(){
+  $('gatehead').innerHTML=['Start',...GATES.map(g=>g.n)].map((t,i)=>`<span class="${i<=S.gate?'on':''}">${t}</span>`).join('');
+  $('lanes').innerHTML=IDEAS.map(d=>{
+    const cells=[0,1,2,3,4].map(i=>{
+      if(i===0)return `<div class="cell">Start</div>`;
+      const r=S.res[d.id][i-1];
+      return r?`<div class="cell ${r.s}">${LABEL[r.s]}</div>`:`<div class="cell"></div>`;
+    }).join('');
+    const out=!S.alive[d.id];
+    const moved=S.gate>0&&S.res[d.id].length===S.gate;
+    return `<div class="lane"><div class="lane-name"><b>${d.name}</b><small>${d.tag}</small><button class="bet" data-bet="${d.id}" aria-pressed="${S.bet===d.id}" ${S.gate>0?'disabled':''}>${S.bet===d.id?'Your bet':'Bet on this'}</button></div><div class="track">${cells}<div class="piece ${out?'out':''} ${moved?'hop':''} ${S.gate===0?'idle':''}" style="--pos:${S.pos[d.id]}">${tok(d.id)}</div></div></div>`;
+  }).join('');
+  $('go').disabled=S.bet===null||S.gate>=4;
+  $('go').textContent=`Open gate ${Math.min(S.gate+1,4)}`;
+  $('go').hidden=S.gate>=4;
+  $('reset').hidden=S.gate===0;
+  $('stepnum').textContent=S.gate===0?(S.bet?'2':'1'):(S.gate<4?'★':'✓');
+  $('hint').textContent=S.gate===0?(S.bet?'Now open the gates, one at a time.':'Pick the idea you think will survive.'):(S.gate<4?'Each gate shows the number that decided it.':'The run is over.');
+}
+function readout(){
+  if(!S.gate){$('readout').innerHTML='';return}
+  const data=GATES[S.gate-1].r;
+  $('readout').innerHTML=IDEAS.filter(d=>data[d.id]).map(d=>{const r=data[d.id];
+    return `<article class="read ${r.s}"><header><b>${d.name}</b><span class="pill">${LABEL[r.s]}</span></header><div class="stat">${r.stat}</div><div class="statlabel">${r.label}</div><p>${r.text}</p><div class="src">Source: ${r.src}</div>${r.out?`<span class="stamp">${r.out}</span>`:''}</article>`}).join('');
+}
+function step(){
+  if(S.bet===null||S.gate>=4)return;
+  S.gate++;
+  const data=GATES[S.gate-1].r;
+  IDEAS.forEach(d=>{if(!S.alive[d.id])return;const r=data[d.id];S.res[d.id].push(r);S.pos[d.id]=S.gate;if(r.s==='fail')S.alive[d.id]=false});
+  render();readout();
+  if(S.gate===4)final();
+}
+function confetti(){
+  const cols=['#FFD21F','#F4F0E8','#FF5A36','#7BE0C3','#B9A8FF'];
+  $('conf').innerHTML=Array.from({length:46},()=>`<i style="left:${Math.random()*100}%;background:${cols[Math.floor(Math.random()*5)]};animation-duration:${2.6+Math.random()*2.4}s;animation-delay:${Math.random()*.8}s"></i>`).join('');
+  setTimeout(()=>$('conf').innerHTML='',6500);
+}
+function final(){
+  const win=IDEAS.find(d=>S.alive[d.id]);
+  const right=S.bet===win.id;
+  $('verdict').innerHTML=`<div class="verdict"><div class="d">${win.name} <span class="it">survives.</span></div><p>${right?'You called it.':'Your bet was out before the end.'} Giver rooms fell at Gate 1 on demand. VR for elderly and accessibility fell at Gate 4 on the wedge. Friendship cohorts got through a crowded Gate 3 on the strength of the wedge, and they are the cheapest of the three to test.</p></div>`;
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)confetti();
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-bet]');if(b&&S.gate===0){S.bet=b.dataset.bet;render()}});
+$('go').onclick=step;
+$('reset').onclick=()=>{fresh();$('verdict').innerHTML='';$('readout').innerHTML='';render()};
+fresh();render();
+
+/* deck data */
+const WEEKS=[
+ {n:1,name:'Arrive',c:'#7BE0C3',ritual:'Say your name, your neighbourhood, and the last place in Mumbai that felt new to you.',
+  p:['What did you leave behind to get here?','Which street do you now know by heart?','What made the city feel a little quieter this week?'],
+  t:'Everyone sits somewhere new. Agree one table rule together and say it out loud.',
+  x:'Pick the day and time for next week before anyone stands up. Put it in the group chat now.'},
+ {n:2,name:'Make',c:'#FF5A36',ritual:'One word for how your week went. No explaining yet.',
+  p:['What did you want to be good at when you were fifteen?','What do you make, even badly?','Who taught you to do something with your hands?'],
+  t:'Do the activity in pairs. Swap partners halfway through.',
+  x:'Whoever suggested next week’s place picks the first prompt. Say who it is now.'},
+ {n:3,name:'Share',c:'#FFFFFF',ritual:'Tell the group one thing that went better than you expected since last time.',
+  p:['What do you pretend to know about this city?','When do you feel most like yourself?','What would you ask this group to help you with?'],
+  t:'Give one other person a recommendation: a place, a song or someone to meet.',
+  x:'Invite one person to join in week four. They get a seat at the table.'},
+ {n:4,name:'Stay',c:'#B9A8FF',ritual:'Say one thing you noticed about someone here that they probably do not know.',
+  p:['What did this table change for you?','What do you want from the next six weeks?','What would you miss if this stopped?'],
+  t:'Decide together: stop, keep going as is, or change one thing. Say it out loud.',
+  x:'Book the next four weeks before you leave. Whoever hosts next brings the cards.'}
+];
+const FIXED=[
+ {t:'HOW TO PLAY',b:'Phones face down on this card. The host reads. Everyone answers. Nobody leaves without a date.'},
+ {t:'HOST · OPEN',b:'Welcome everyone. Read the ritual. Then ask who wants to answer first.'},
+ {t:'HOST · CLOSE',b:'Thank the café. Read the Next time card. Do not let anyone leave without a date.'},
+ {t:'PASS',b:'Skip any one prompt this session. You do not have to say why.'},
+ {t:'GO DEEPER',b:'Ask the person on your left one follow-up question about what they just said.'},
+ {t:'PHONES',b:'Face down. Face down means all of them, including the host’s.'}
+];
+const hexBG=`<svg class="hexc" viewBox="0 0 100 100" aria-hidden="true"><polygon points="50,4 90,27 90,73 50,96 10,73 10,27" fill="none" stroke="currentColor" stroke-width="6"/></svg>`;
+function card(w,type,text,depth){
+  const dots=depth?`<span class="dots" aria-label="depth ${depth} of 3">${[1,2,3].map(i=>`<i class="${i<=depth?'f':''}"></i>`).join('')}</span>`:'<span></span>';
+  return `<div class="card ${type==='NEXT TIME'?'next':''}" style="--c:${w.c}">${hexBG}<div class="top"><span>${type}</span><span>W${w.n}</span></div><div class="body">${text}</div><div class="foot"><span>Week ${w.n} · ${w.name}</span>${dots}</div></div>`;
+}
+function fixedCard(f){return `<div class="card dark">${hexBG}<div class="top"><span>${f.t}</span><span></span></div><div class="body">${f.b}</div><div class="foot"><span>Cohort</span><span></span></div></div>`}
+function weekCards(i){
+  if(i===4)return FIXED.map(fixedCard).join('');
+  const w=WEEKS[i];
+  return [card(w,'RITUAL',w.ritual),...w.p.map((q,k)=>card(w,'PROMPT',q,k+1)),card(w,'TASK',w.t),card(w,'NEXT TIME',w.x)].join('');
+}
+/* pile backs */
+let bg='';for(let r=0;r<9;r++)for(let c=0;c<4;c++){const x=c*30+(r%2?15:0)-4,y=r*26-4;bg+=`<polygon transform="translate(${x} ${y}) scale(.28)" points="50,4 90,27 90,73 50,96 10,73 10,27" fill="none" stroke="#FFD21F" stroke-opacity=".6" stroke-width="4"/>`}
+$('bgsvg1').innerHTML=bg;$('bgsvg2').innerHTML=bg;
+/* draw */
+const POOL=[];WEEKS.forEach(w=>{POOL.push([w,'RITUAL',w.ritual]);w.p.forEach((q,k)=>POOL.push([w,'PROMPT',q,k+1]));POOL.push([w,'TASK',w.t]);POOL.push([w,'NEXT TIME',w.x])});
+let last=0;
+function draw(first){
+  let i=first?0:Math.floor(Math.random()*POOL.length);
+  if(!first&&i===last)i=(i+1)%POOL.length;
+  last=i;const p=POOL[i];
+  $('slot').innerHTML=card(p[0],p[1],p[2],p[3]);
+  if(!first){const c=$('slot').firstElementChild;c.classList.add('turn')}
+}
+$('draw').onclick=()=>draw();$('draw2').onclick=()=>draw();draw(true);
+/* week tabs */
+const NAMES=['Week 1 · Arrive','Week 2 · Make','Week 3 · Share','Week 4 · Stay','Table cards'];
+$('wtabs').innerHTML=NAMES.map((n,i)=>`<button class="wt" role="tab" aria-selected="${i===0}" data-w="${i}">${n}</button>`).join('');
+function showWeek(i){
+  document.querySelectorAll('.wt').forEach(b=>b.setAttribute('aria-selected',String(+b.dataset.w===i)));
+  $('scroller').innerHTML=weekCards(i);$('scroller').scrollTo({left:0});
+}
+document.querySelectorAll('.wt').forEach(b=>b.onclick=()=>showWeek(+b.dataset.w));
+$('prev').onclick=()=>$('scroller').scrollBy({left:-480,behavior:'smooth'});
+$('next').onclick=()=>$('scroller').scrollBy({left:480,behavior:'smooth'});
+$('scroller').onkeydown=e=>{if(e.key==='ArrowRight')$('scroller').scrollBy({left:240,behavior:'smooth'});if(e.key==='ArrowLeft')$('scroller').scrollBy({left:-240,behavior:'smooth'})};
+showWeek(0);
+</script>
+</body>
+</html>
